@@ -188,6 +188,7 @@ const CASES = [
     session_id: 'auto:alerts:b2', verdict: 'False positive', confidence: 0.67,
     sources: ['FortiSIEM'], action: 'No action taken', action_kind: 'none',
     action_card_id: null, undoable: false, reasons: ['Confidence is below the closing threshold.'],
+    origin: 'Scheduled hunt: c2-sweep',
     age: 1800, group_size: 1, rule_id: null, others: { right: 0, wrong: 0 }, seedMine: null },
   { key: 'R1', bucket: 'reopened', record_iri: _iri('alerts', 'c1000000-0000-4000-8000-000000000021'),
     record_module: 'alerts', record_name: 'Odd PowerShell on host fin-07',

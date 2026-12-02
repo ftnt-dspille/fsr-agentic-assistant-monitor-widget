@@ -64,6 +64,7 @@
           <div class="sm-q-sub">
             <span data-testid="sm-queue-when">{{queueAgo(r)}}</span>
             <span ng-if="r.group_size > 1" data-testid="sm-queue-group">, +{{r.group_size - 1}} related</span>
+            <span ng-if="r.origin" data-testid="sm-queue-origin">, {{r.origin}}</span>
           </div>
         </div>
         <div class="sm-q-cell"><span class="sm-q-k">Verdict</span><span data-testid="sm-queue-verdict">{{r.verdict || '-'}}</span></div>

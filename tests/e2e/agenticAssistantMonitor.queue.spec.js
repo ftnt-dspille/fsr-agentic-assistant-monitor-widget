@@ -42,6 +42,8 @@ async function expectRow(page, c) {
     { taken: 'Done', would_have: 'Not run (shadow mode)', escalated: 'Waiting for you', none: 'No action' }[c.action_kind]);
   const uuid = c.record_iri.split('/').pop();
   await expect(r.locator('a[data-testid=sm-queue-case]')).toHaveAttribute('href', `#/main/modules/${c.record_module}/${uuid}`);
+  if (c.origin) await expect(r.locator('[data-testid=sm-queue-origin]')).toHaveText(', ' + c.origin);
+  else await expect(r.locator('[data-testid=sm-queue-origin]')).toHaveCount(0);
   if (c.group_size > 1) await expect(r.locator('[data-testid=sm-queue-group]')).toHaveText(`, +${c.group_size - 1} related`);
   else await expect(r.locator('[data-testid=sm-queue-group]')).toHaveCount(0);
 }
