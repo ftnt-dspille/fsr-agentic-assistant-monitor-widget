@@ -173,6 +173,26 @@
       </table>
       <div class="sm-pending-meta sm-autonomy-note" data-testid="sm-autonomy-tuning-note">Detection rules whose alerts the policy closed as false positives. Tuning a noisy rule at its source stops the alerts; a reopened close means the policy got one wrong.</div>
     </div>
+    <!-- Actions approved in chat: same audit and the same Undo as policy runs -->
+    <div class="sm-table-wrap" ng-if="shadow.approved.length" data-testid="sm-autonomy-approved">
+      <table>
+        <thead><tr><th>Approved in chat</th><th>Reviewer</th><th>When</th><th></th></tr></thead>
+        <tbody>
+          <tr ng-repeat="d in shadow.approved track by (d.session_id + '/' + d.card_id)" data-testid="sm-autonomy-approved-row">
+            <td><div class="sm-pending-title">{{approvedTitle(d)}}</div></td>
+            <td data-testid="sm-autonomy-approved-who">{{approvedWho(d)}}
+              <div class="sm-pending-meta" ng-if="d.undone_at" data-testid="sm-autonomy-undone">{{undoneLine(d)}}</div>
+            </td>
+            <td class="sm-mono">{{(d.at * 1000) | date:'MMM d, HH:mm'}}</td>
+            <td><div class="sm-row-actions">
+              <button class="sm-btn" ng-if="canUndo(d) || undoStateFor(d).state === 'sending'" ng-disabled="undoStateFor(d).state === 'sending'" ng-click="undoAction(d)" data-testid="sm-autonomy-undo">Undo</button>
+              <span class="sm-pending-note" ng-if="cannotUndo(d)" data-testid="sm-autonomy-cannot-undo">Cannot be undone</span>
+              <span class="sm-pending-note" ng-if="undoStateFor(d).state === 'taken' || undoStateFor(d).state === 'failed'" data-testid="sm-autonomy-undo-note">{{undoStateFor(d).message}}</span>
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <div class="sm-table-wrap" ng-if="shadow.decisions.length" data-testid="sm-autonomy-decisions">
       <table>
         <thead><tr><th>Action</th><th>Policy</th><th>Reviewer</th><th>When</th><th></th></tr></thead>

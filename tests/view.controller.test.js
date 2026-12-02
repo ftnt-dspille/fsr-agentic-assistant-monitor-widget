@@ -1042,6 +1042,28 @@ describe("agenticAssistantMonitor view controller", () => {
       expect($scope.canUndo(ran({ undone_at: 1700000000 }))).toBe(false);
     });
 
+    test("a chat-approved action is listed with its approver; no reverse reads as cannot be undone", () => {
+      const $scope = scope();
+      const row = { session_id: "chat-1", card_id: "c9", summary: "Block 203.0.113.7", actor: "Ana",
+        human: "approve", executed: true, undone_at: null, undo: { connector: "fortigate-firewall", op: "unblock_ip" } };
+      expect($scope.approvedWho(row)).toBe("Approved by Ana");
+      expect($scope.approvedTitle(row)).toBe("Block 203.0.113.7");
+      expect($scope.canUndo(row)).toBe(true);
+      expect($scope.cannotUndo(row)).toBe(false);
+      const none = Object.assign({}, row, { undo: null });
+      expect($scope.canUndo(none)).toBe(false);
+      expect($scope.cannotUndo(none)).toBe(true);
+      expect($scope.cannotUndo(Object.assign({}, none, { undone_at: 1700000000 }))).toBe(false);
+    });
+
+    test("loadShadow keeps the approved chat actions the connector returns", () => {
+      const $scope = makeController({ ...cannedService(),
+        listShadowDecisions: () => ({ then: (r) => r({ rules: [], decisions: [], tuning: [], policy: null,
+          approved_actions: [{ session_id: "chat-1", card_id: "c9" }] }) }) }).$scope;
+      $scope.loadShadow();
+      expect($scope.shadow.approved).toEqual([{ session_id: "chat-1", card_id: "c9" }]);
+    });
+
     test("Undo sends the reviewer and marks the row undone", () => {
       const service = cannedService();
       service.undoAction = jest.fn(() => ({ then: (r) => r({ ok: true }) }));

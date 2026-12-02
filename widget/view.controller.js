@@ -797,7 +797,7 @@
     // version it only records what it WOULD have done; every action still
     // waits for a reviewer. This tab is the go/no-go evidence: a rule may be
     // enforced only after two weeks with no "would run it, rejected".
-    $scope.shadow = { rules: [], decisions: [], tuning: [], policy: null };
+    $scope.shadow = { rules: [], decisions: [], tuning: [], approved: [], policy: null };
     $scope.loadShadow = function () {
       _panelStart("autonomy");
       $scope.loadPolicyViews();
@@ -809,6 +809,9 @@
                   // Per detection rule: alerts the policy closed as false
                   // positives, and how many a person reopened.
                   tuning: (res && res.tuning) || [],
+                  // Actions a person approved in chat and that ran: listed
+                  // with the approver, undoable when a reverse exists.
+                  approved: (res && res.approved_actions) || [],
                   policy: (res && res.policy) || null
                 };
                 // The full document (rules + conditions) for display + editing.
@@ -1179,6 +1182,10 @@
       return !!(d && d.human === "approve" && d.executed === true && !d.undone_at && d.undo &&
                 !(st && (st.state === "sending" || st.state === "done" || st.state === "taken")));
     };
+    // An approved chat action with no reverse says so; no button is faked.
+    $scope.approvedTitle = function (d) { return (d && d.summary) || "An approved action"; };
+    $scope.approvedWho = function (d) { return "Approved" + (d && d.actor ? " by " + d.actor : ""); };
+    $scope.cannotUndo = function (d) { return !!(d && !d.undone_at && !d.undo); };
     $scope.undoneLine = function (d) {
       if (!d || !d.undone_at) return "";
       return "Undone" + (d.undone_by ? " by " + d.undone_by : "");

@@ -847,6 +847,31 @@ test.describe('agenticAssistantMonitor -- autonomy (shadow)', () => {
     expect(undoCalls.map((p) => [p.session_id, p.card_id])).toEqual([['s1', 'c4']]);
   });
 
+  test('an action approved in chat is listed with its approver and can be undone; one with no reverse says so', async ({ page }) => {
+    const base = { session_id: 'chat-1', at: 1785000700, executed: true, human: 'approve', actor: 'Ana Analyst',
+      undone_at: null, undone_by: null };
+    const block = { ...base, card_id: 'c7', summary: 'Block 203.0.113.7 on the firewall',
+      undo: { connector: 'fortigate-firewall', op: 'unblock_ip' } };
+    const note = { ...base, card_id: 'c8', summary: 'Add a note to the alert', undo: null };
+    const undoCalls = [];
+    await mount(page, CONFIG, { handle: (op, params, b) => {
+      if (op === 'list_shadow_decisions') return { ...SHADOW, approved_actions: [block, note] };
+      if (op === 'undo_action') { undoCalls.push(params); return { ok: true, session_id: 'chat-1', card_id: 'c7' }; }
+      return b(op, params);
+    } });
+    await tab(page, 'autonomy').click();
+    const rows = page.locator('[data-testid=sm-autonomy-approved-row]');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0).locator('[data-testid=sm-autonomy-approved-who]')).toContainText('Approved by Ana Analyst');
+    await expect(rows.nth(0).locator('[data-testid=sm-autonomy-cannot-undo]')).toHaveCount(0);
+    await expect(rows.nth(1).locator('[data-testid=sm-autonomy-undo]')).toHaveCount(0);
+    await expect(rows.nth(1).locator('[data-testid=sm-autonomy-cannot-undo]')).toHaveText('Cannot be undone');
+    await rows.nth(0).locator('[data-testid=sm-autonomy-undo]').click();
+    await expect(rows.nth(0).locator('[data-testid=sm-autonomy-undone]')).toContainText('Undone');
+    await expect(rows.nth(0).locator('[data-testid=sm-autonomy-undo]')).toHaveCount(0);
+    expect(undoCalls.map((p) => [p.session_id, p.card_id])).toEqual([['chat-1', 'c7']]);
+  });
+
   test('an action the policy ran itself reads as run by the policy, and can be undone', async ({ page }) => {
     const ran = { session_id: 'auto:alerts:u9', card_id: 'c9', at: 1785000900, summary: 'Block 198.51.100.7',
       connector: 'fortigate-firewall', operation: 'block_ip_new',
