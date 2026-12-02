@@ -79,6 +79,12 @@ Anything the policy closes can be reopened. The Monitor keeps what the alert
 looked like before, and an **Undo** puts it back with its prior values. Nothing
 the assistant does on its own is one-way.
 
+An action a person approved in chat is covered the same way. The Autonomy tab
+lists it under **Approved in chat**, with who approved it, and offers **Undo**
+when the action has a defined reverse (for example, a blocked address is
+unblocked). An action with no reverse says **Cannot be undone** instead of
+showing a button, and an undo is done once and recorded with who did it.
+
 ## A worked example, start to finish
 
 1. **Turn on auto-triage** for your alerts. A *close false positive* rule appears
