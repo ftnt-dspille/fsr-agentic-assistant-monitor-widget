@@ -27,6 +27,7 @@
                   <span data-testid="sm-esc-approval-title">{{pendingTitle(p)}}<span ng-if="pendingTarget(p)"> on {{pendingTarget(p)}}</span></span>
                   <button class="sm-btn sm-btn-approve" ng-if="p.card" ng-disabled="decisionFor(p).state === 'sending' || decisionFor(p).state === 'taken'" ng-click="decidePending(p, 'approve')" data-testid="sm-esc-approve">Approve</button>
                   <button class="sm-btn" ng-if="p.card" ng-disabled="decisionFor(p).state === 'sending' || decisionFor(p).state === 'taken'" ng-click="decidePending(p, 'reject')" data-testid="sm-esc-reject">Reject</button>
+                  <button class="sm-btn" ng-if="canDismiss(p)" ng-disabled="decisionFor(p).state === 'sending' || decisionFor(p).state === 'taken'" ng-click="decidePending(p, 'dismiss')" title="Set this suggestion aside without approving or rejecting it" data-testid="sm-esc-dismiss-card">Dismiss</button>
                   <span class="sm-pending-note" ng-if="decisionFor(p).state === 'taken' || decisionFor(p).state === 'failed'">{{decisionFor(p).message}}</span>
                 </div>
               </div>
@@ -67,6 +68,7 @@
           <td><div class="sm-row-actions">
             <button class="sm-btn sm-btn-approve" ng-if="p.card" ng-disabled="decisionFor(p).state === 'sending' || decisionFor(p).state === 'taken'" ng-click="decidePending(p, 'approve')" data-testid="sm-pending-approve">Approve</button>
             <button class="sm-btn" ng-if="p.card" ng-disabled="decisionFor(p).state === 'sending' || decisionFor(p).state === 'taken'" ng-click="decidePending(p, 'reject')" data-testid="sm-pending-reject">Reject</button>
+            <button class="sm-btn" ng-if="canDismiss(p)" ng-disabled="decisionFor(p).state === 'sending' || decisionFor(p).state === 'taken'" ng-click="decidePending(p, 'dismiss')" title="Set this suggestion aside without approving or rejecting it" data-testid="sm-pending-dismiss">Dismiss</button>
             <button class="sm-btn" ng-click="openInChat(p)" data-testid="sm-pending-open">Open in chat</button>
           </div></td>
         </tr>

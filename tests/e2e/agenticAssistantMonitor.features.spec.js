@@ -250,6 +250,44 @@ test.describe('agenticAssistantMonitor -- every tab renders its data', () => {
       .toMatchObject({ card_id: 'apr-1', decision: 'reject' });
   });
 
+  // A card the autonomy policy staged (rule on the card, never run) can be set
+  // aside; the queue row alone cannot tell, so the shadow table names it.
+  const STAGED = (sessionId, cardId, extra) => ({
+    rules: [], tuning: [], policy: null,
+    decisions: [{ session_id: sessionId, card_id: cardId, summary: 'Update the template description',
+                  policy: { rule: 'block-external-ip', outcome: 'would_act', failed: [] },
+                  human: null, actor: null, enforced: null, ...(extra || {}) }],
+  });
+  const withStaged = (shadow) => (op, params, base) =>
+    op === 'list_shadow_decisions' ? shadow : base(op, params);
+
+  test('a staged policy card shows Dismiss, and pressing it sends a dismiss for that card only', async ({ page }) => {
+    await mount(page, CONFIG, { handle: withStaged(STAGED('sess-wait-1', 'apr-1')) });
+    await tab(page, 'pending').click();
+    const dismiss = page.locator('[data-testid=sm-pending-dismiss]');
+    await expect(dismiss).toHaveText('Dismiss');
+    await expect(dismiss).toHaveAttribute('title', /without approving or rejecting/);
+    await dismiss.click();
+    await expect(page.locator('[data-testid=sm-pending-row]')).toHaveCount(0);
+    const sent = await lastCall(page, 'chat_resume');
+    expect(sent.params).toMatchObject({ session_id: 'sess-wait-1', card_id: 'apr-1', decision: 'dismiss' });
+  });
+
+  test('an ordinary approval has no Dismiss button', async ({ page }) => {
+    await mount(page);
+    await tab(page, 'pending').click();
+    await expect(page.locator('[data-testid=sm-pending-approve]')).toBeVisible();
+    await expect(page.locator('[data-testid=sm-pending-dismiss]')).toHaveCount(0);
+  });
+
+  test('a policy card the policy already ran has no Dismiss button', async ({ page }) => {
+    await mount(page, CONFIG, { handle: withStaged(STAGED('sess-wait-1', 'apr-1',
+      { enforced: { by: 'system:autonomy', ok: true } })) });
+    await tab(page, 'pending').click();
+    await expect(page.locator('[data-testid=sm-pending-approve]')).toBeVisible();
+    await expect(page.locator('[data-testid=sm-pending-dismiss]')).toHaveCount(0);
+  });
+
   test('Open in chat on a pending row hands its session to the chat drawer', async ({ page }) => {
     await mount(page);
     await tab(page, 'pending').click();

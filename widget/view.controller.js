@@ -245,6 +245,7 @@
         $scope.escalations = (results[2] && results[2].escalations) || [];
         _groupPending();
         _computeTotals();
+        _loadDismissable();
         $scope.initialLoading = false;
         $scope.refreshing = false;
       }, function (err) {
@@ -528,6 +529,27 @@
         $scope.decisions[key] = { state: "failed",
                                   message: (e && (e.message || (e.data && e.data.message))) || "The connector did not answer." };
       });
+    };
+    // A card the autonomy policy staged but did not run can be set aside
+    // without a verdict: it carries a policy rule and was never enforced. The
+    // queue row does not say so, so the shadow table (which lists exactly those
+    // cards) is the source. A shadow table that cannot be read hides the
+    // button; the connector refuses a dismiss on any other card anyway.
+    $scope.dismissable = {};
+    function _loadDismissable() {
+      var svc = fsrMonitorAgentService;
+      if (!svc || typeof svc.listShadowDecisions !== "function") return;
+      svc.listShadowDecisions({}).then(function (res) {
+        var keys = {};
+        ((res && res.decisions) || []).forEach(function (d) {
+          var rule = d && d.policy && d.policy.rule;
+          if (rule && !d.enforced && !d.human) keys[d.session_id + "/" + d.card_id] = true;
+        });
+        $scope.dismissable = keys;
+      }, function () { $scope.dismissable = {}; });
+    }
+    $scope.canDismiss = function (p) {
+      return !!p && !!p.card && !!$scope.dismissable[p.session_id + "/" + (p.card_id || p.approval_id)];
     };
     $scope.decisionFor = function (p) {
       return $scope.decisions[p.session_id + "/" + (p.card_id || p.approval_id)];
