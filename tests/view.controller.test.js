@@ -652,6 +652,57 @@ describe("agenticAssistantMonitor view controller", () => {
     expect($scope.queueCount).toBe(3); // 2 approvals + 1 escalation
   });
 
+  // A staged shadow card (policy rule, never enforced, no human verdict) can be
+  // dismissed; every other card is approve or reject only.
+  function dismissService() {
+    const service = escalationService();
+    service.listShadowDecisions = () => ({ then: (r) => r({ rules: [], decisions: [
+      { session_id: "auto:alerts:u1", card_id: "c1", policy: { rule: "block-external-ip", outcome: "would_act" },
+        human: null, enforced: null },
+      { session_id: "s-analyst", card_id: "c2", policy: { rule: "block-external-ip", outcome: "would_act" },
+        human: "approve", enforced: null },
+    ], policy: null }) });
+    return service;
+  }
+
+  test("only a staged, unenforced, undecided policy card can be dismissed", () => {
+    const { $scope } = makeController(dismissService());
+    $scope.$apply();
+    const staged = $scope.escApprovals["auto:alerts:u1"][0];
+    const decided = $scope.otherPending[0];
+    expect($scope.canDismiss(staged)).toBe(true);
+    expect($scope.canDismiss(decided)).toBe(false); // a reviewer already decided it
+    expect($scope.canDismiss({ session_id: "x", card_id: "y", card: { type: "action_card" } })).toBe(false);
+  });
+
+  test("an enforced card is not dismissable", () => {
+    const enforced = dismissService();
+    enforced.listShadowDecisions = () => ({ then: (r) => r({ decisions: [
+      { session_id: "auto:alerts:u1", card_id: "c1", policy: { rule: "r" }, human: null,
+        enforced: { by: "system:autonomy", ok: true } }] }) });
+    const { $scope } = makeController(enforced);
+    $scope.$apply();
+    expect($scope.canDismiss($scope.escApprovals["auto:alerts:u1"][0])).toBe(false);
+  });
+
+  test("an unreadable shadow table hides Dismiss", () => {
+    const broken = dismissService();
+    broken.listShadowDecisions = () => ({ then: (ok, fail) => fail(new Error("down")) });
+    const { $scope } = makeController(broken);
+    $scope.$apply();
+    expect($scope.canDismiss($scope.escApprovals["auto:alerts:u1"][0])).toBe(false);
+  });
+
+  test("dismissing sends a dismiss for that card and takes it off the queue", () => {
+    const service = dismissService();
+    const { $scope } = makeController(service);
+    $scope.$apply();
+    $scope.decidePending($scope.escApprovals["auto:alerts:u1"][0], "dismiss");
+    expect(service.decidePending).toHaveBeenCalledWith(
+      expect.objectContaining({ session_id: "auto:alerts:u1", card_id: "c1", decision: "dismiss" }));
+    expect($scope.escApprovals["auto:alerts:u1"]).toEqual([]);
+  });
+
   test("approving an escalation's action takes it from under the escalation", () => {
     const { $scope } = makeController(escalationService());
     $scope.$apply();
