@@ -8,7 +8,7 @@
   "development": true,
   "metadata": {
     "description": "Monitor for the Agentic Assistant. Charts usage, tokens, and cost over time; shows the approval queue (including records auto-triage escalated for review), live chat sessions, scheduled tasks, and per-user activity; lets a reviewer read and edit the autonomy policy and see what it would have done against what reviewers decided; and offers a searchable audit trail of every model call. All data and actions go through the Agentic Assistant connector.",
-    "publisher": "Fortinet Inc",
+    "publisher": "Dylan Spille",
     "certified": "No",
     "compatibility": [
       "7.6.5"
