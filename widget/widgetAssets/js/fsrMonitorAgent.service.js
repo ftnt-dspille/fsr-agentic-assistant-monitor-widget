@@ -1,6 +1,6 @@
 /* Copyright start
    MIT License
-   Copyright (c) 2026 Fortinet Inc
+   Copyright (c) 2026 Dylan Spille
    Copyright end */
 'use strict';
 // Lean connector bridge for the Agentic Assistant Monitor widget -- resolves the
