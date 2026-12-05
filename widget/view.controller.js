@@ -3,7 +3,7 @@
    Copyright (c) 2026 Dylan Spille
    Copyright end */
 "use strict";
-// VIEW controller. Resolved as `agenticAssistantMonitor1110DevCtrl` for v1.0.0.
+// VIEW controller. Resolved as `agenticAssistantMonitor1111DevCtrl` for v1.0.0.
 (function () {
   // Tab bodies live in widgetAssets/html/*.html and are ng-included by
   // view.html. The folder this controller was served from is the folder the
@@ -18,11 +18,11 @@
   })();
   angular
     .module("cybersponse")
-    .controller("agenticAssistantMonitor1110DevCtrl", agenticAssistantMonitor1110DevCtrl);
+    .controller("agenticAssistantMonitor1111DevCtrl", agenticAssistantMonitor1111DevCtrl);
 
-  agenticAssistantMonitor1110DevCtrl.$inject = ["$scope", "config", "$interval", "$timeout", "$q", "$injector", "fsrMonitorAgentService"];
+  agenticAssistantMonitor1111DevCtrl.$inject = ["$scope", "config", "$interval", "$timeout", "$q", "$injector", "fsrMonitorAgentService"];
 
-  function agenticAssistantMonitor1110DevCtrl($scope, config, $interval, $timeout, $q, $injector, fsrMonitorAgentService) {
+  function agenticAssistantMonitor1111DevCtrl($scope, config, $interval, $timeout, $q, $injector, fsrMonitorAgentService) {
     $scope.tpl = function (name) { return WIDGET_BASE + "widgetAssets/html/" + name + ".html"; };
 
     var defaults = { title: "Agentic Assistant Monitor", range: "7d", refreshSecs: 60 };
